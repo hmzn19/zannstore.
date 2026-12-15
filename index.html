@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>ZannStore – Karya Mahasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { night:'#04070F', surf:'#0A1226', navy:'#0F1A36', line:'#1B2A4D', ink:'#E8ECF5', muted:'#8D9AB8', accent:'#A9BCE8', accentdk:'#8AA2DB' },
+        fontFamily: { display:['"Cormorant Garamond"','Georgia','serif'], sans:['Jost','system-ui','sans-serif'] }
+      } }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background: radial-gradient(1200px 600px at 80% -10%, #0F1A36 0%, #04070F 60%) fixed; }
+    :focus-visible { outline: 2px solid #A9BCE8; outline-offset: 2px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes slidein { from { transform: translateX(100%); } to { transform: none; } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .hero-in { animation: rise .9s ease-out both; }
+    .drawer:not(.hidden) { animation: fade .25s ease-out; }
+    .drawer:not(.hidden) > aside { animation: slidein .35s cubic-bezier(.2,.7,.2,1); }
+    .card-img { transition: transform .7s ease; }
+    .card:hover .card-img { transform: scale(1.04); }
+    .field { width:100%; background:transparent; color:#E8ECF5; border:0; border-bottom:1px solid #1B2A4D; padding:.55rem 0; font-size:.95rem; transition:border-color .2s; border-radius:0; }
+    .field:focus { outline:none; border-bottom-color:#A9BCE8; }
+    .field::placeholder { color:#6B7899; }
+    .chip { border:1px solid #1B2A4D; color:#8D9AB8; padding:.4rem 1rem; font-size:.85rem; transition:all .2s; white-space:nowrap; }
+    .chip:hover { border-color:#A9BCE8; color:#E8ECF5; }
+    .chip.on { background:#A9BCE8; border-color:#A9BCE8; color:#04070F; font-weight:500; }
+    .btn { background:#A9BCE8; color:#04070F; font-weight:600; transition:background .2s; }
+    .btn:hover { background:#8AA2DB; }
+    .btn:disabled { opacity:.6; }
+    .dot { width:.7rem; height:.7rem; border-radius:9999px; border:1px solid #1B2A4D; background:#04070F; flex:none; }
+    .done .dot { background:#A9BCE8; border-color:#A9BCE8; }
+    .now .dot { border-color:#A9BCE8; box-shadow:0 0 0 4px rgba(169,188,232,.2); }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body class="text-ink font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-night/90 backdrop-blur border-b border-line sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-5 h-16 flex justify-between items-center">
+      <h1 class="font-display text-2xl font-semibold tracking-wide">ZannStore</h1>
+      <div class="flex items-center gap-1">
+        <button onclick="openTrack()" class="text-sm text-muted hover:text-accent transition-colors px-3 py-2">Lacak pesanan</button>
+        <button onclick="toggleCart()" aria-label="Buka keranjang belanja" class="relative p-2 hover:text-accent transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 016 0v2"/></svg>
+          <span id="cart-count" class="absolute -top-0.5 -right-1 bg-accent text-night text-[11px] font-semibold rounded-full min-w-[1.25rem] h-5 px-1 flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 py-8 md:py-12 flex-1 w-full">
+    <section class="hero-in bg-surf px-7 py-12 md:px-16 md:py-20 mb-12 md:mb-16 border-b-2 border-accent">
+      <h2 class="font-display font-semibold text-4xl md:text-6xl leading-[1.05] max-w-2xl">Karya mahasiswa, dipilih dengan teliti.</h2>
+      <p class="mt-5 text-muted max-w-md text-base leading-relaxed">Pilih barang, kirim pesanan, tunggu konfirmasi stok dari kami, lalu transfer lewat Dana. Status pesanan bisa Anda pantau kapan saja.</p>
+      <a href="#katalog" class="btn inline-block mt-8 px-6 py-3 text-sm">Lihat koleksi</a>
+    </section>
+
+    <h3 id="katalog" class="font-display text-3xl font-semibold mb-6 scroll-mt-24">Koleksi</h3>
+
+    <div id="catalog-controls" class="mb-8 space-y-4 hidden">
+      <div class="relative max-w-md">
+        <label for="search-input" class="sr-only">Cari produk</label>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 absolute left-0 top-1/2 -translate-y-1/2 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.3-4.3M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+        <input type="search" id="search-input" oninput="onSearch(this.value)" class="field pl-8" placeholder="Cari nama atau deskripsi produk">
+      </div>
+      <div id="category-filters" class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter kategori"></div>
+      <p id="result-info" class="text-xs text-muted" aria-live="polite"></p>
+    </div>
+
+    <div id="product-loading" class="text-center py-20 text-muted">
+      <div class="inline-block w-8 h-8 border-2 border-line border-t-accent rounded-full animate-spin mb-4"></div>
+      <p>Memuat katalog produk…</p>
+    </div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12 hidden"></div>
+    <div id="product-empty" class="hidden text-center py-16">
+      <p class="font-display text-2xl">Produk tidak ditemukan</p>
+      <p class="text-sm text-muted mt-1">Coba kata kunci lain atau pilih kategori Semua.</p>
+      <button onclick="resetFilters()" class="mt-5 border border-accent text-accent px-5 py-2 text-sm hover:bg-accent hover:text-night transition-colors">Reset pencarian</button>
+    </div>
+  </main>
+
+  <footer class="border-t border-line py-8 text-center text-xs text-muted">
+    <p class="font-display text-lg text-ink">ZannStore</p>
+    <p class="mt-2">© 2026 ZannStore. All rights reserved.</p>
+    <p class="mt-1">Powered by hamzanwadi</p>
+  </footer>
+
+  <!-- Drawer Keranjang -->
+  <div id="cart-modal" class="drawer fixed inset-0 bg-black/75 z-30 hidden flex justify-end">
+    <aside class="bg-surf w-full max-w-md h-full flex flex-col px-7 py-6 overflow-y-auto border-l border-line" role="dialog" aria-label="Keranjang belanja">
+      <div class="flex justify-between items-center pb-4 border-b border-line">
+        <h4 class="font-display text-2xl font-semibold">Keranjang Belanja</h4>
+        <button onclick="toggleCart()" aria-label="Tutup keranjang" class="text-muted hover:text-ink text-3xl leading-none">&times;</button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto"></div>
+      <div class="border-t border-line pt-5 space-y-5">
+        <div class="flex justify-between items-baseline">
+          <span class="text-sm text-muted">Subtotal barang</span>
+          <span id="cart-total" class="font-display text-3xl font-semibold text-accent">Rp 0</span>
+        </div>
+        <form id="checkout-form" onsubmit="handleCheckout(event)" class="space-y-4">
+          <div><label for="cust-name" class="block text-xs text-muted">Nama Lengkap Pembeli</label>
+            <input type="text" id="cust-name" required class="field" placeholder="Contoh: Budi Santoso"></div>
+          <div><label for="cust-phone" class="block text-xs text-muted">Nomor WhatsApp Aktif</label>
+            <input type="tel" id="cust-phone" required class="field" placeholder="Contoh: 081234567890"></div>
+          <div><label for="cust-address" class="block text-xs text-muted">Alamat Lengkap Pengiriman</label>
+            <textarea id="cust-address" required class="field resize-none" rows="2" placeholder="Jalan, Nomor Rumah, Kelurahan, Kecamatan, Kota"></textarea></div>
+          <p class="text-xs text-muted leading-relaxed">Pesanan dikirim dulu untuk dicek stoknya. Anda belum perlu transfer sampai pesanan disetujui.</p>
+          <button type="submit" id="btn-submit" class="btn w-full py-3.5">Kirim pesanan</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Drawer Lacak Pesanan -->
+  <div id="track-modal" class="drawer fixed inset-0 bg-black/75 z-30 hidden flex justify-end">
+    <aside class="bg-surf w-full max-w-md h-full flex flex-col px-7 py-6 overflow-y-auto border-l border-line" role="dialog" aria-label="Lacak pesanan">
+      <div class="flex justify-between items-center pb-4 border-b border-line">
+        <h4 class="font-display text-2xl font-semibold">Lacak Pesanan</h4>
+        <button onclick="closeTrack()" aria-label="Tutup" class="text-muted hover:text-ink text-3xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="trackForm(event)" class="py-5 space-y-4 border-b border-line">
+        <div><label for="t-kode" class="block text-xs text-muted">Kode pesanan</label>
+          <input id="t-kode" class="field" placeholder="Contoh: INV-123456" required></div>
+        <div><label for="t-wa" class="block text-xs text-muted">Nomor WhatsApp saat memesan</label>
+          <input id="t-wa" type="tel" class="field" placeholder="081234567890" required></div>
+        <button class="border border-accent text-accent px-5 py-2 text-sm hover:bg-accent hover:text-night transition-colors">Cek status</button>
+      </form>
+      <div id="track-body" class="py-6 flex-1"></div>
+    </aside>
+  </div>
+
+  <script>
+    // ====== PENGATURAN ======
+    const API_URL = "https://script.google.com/macros/s/AKfycbyI9fUjYjmO8ykudeKjBBsQDd3h1hvv_xJIyE0H-Cv6XTm2wiM2xVjmL0Nu3SchJiWo5g/exec"; // ganti dengan URL /exec dari deployment Apps Script BARU
+    const WA_ADMIN = "6281236557804";
+    const DANA = "081236557804";
+
+    const BTN_LABEL = "Kirim pesanan";
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='500'><rect width='100%' height='100%' fill='#0F1A36'/><text x='50%' y='50%' fill='#6B7899' font-family='sans-serif' font-size='16' text-anchor='middle'>Foto produk</text></svg>");
+    const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    let products = [], cart = [], cats = ["Semua"], activeCat = "Semua", query = "";
+
+    // ====== KATALOG ======
+    async function loadProducts() {
+      try {
+        const res = await fetch(API_URL);
+        products = (await res.json()).data;
+        buildFilters(); renderProducts();
+      } catch (err) {
+        document.getElementById("product-loading").innerHTML =
+          "<p class='text-red-400 font-medium'>Produk gagal dimuat.</p><p class='text-sm text-muted mt-1'>Periksa koneksi internet, lalu muat ulang halaman.</p>" +
+          "<button onclick='location.reload()' class='mt-4 border border-accent text-accent px-5 py-2 text-sm hover:bg-accent hover:text-night transition-colors'>Muat ulang</button>";
+      }
+    }
+    function getFiltered() {
+      const q = query.trim().toLowerCase();
+      return products.filter(p => {
+        const cat = p.kategori || "Umum";
+        return (activeCat === "Semua" || cat === activeCat) && (!q || [p.nama, p.deskripsi, cat].join(" ").toLowerCase().includes(q));
+      });
+    }
+    function buildFilters() {
+      cats = ["Semua", ...new Set(products.map(p => p.kategori || "Umum"))];
+      document.getElementById("category-filters").innerHTML = cats.map((c, i) =>
+        `<button onclick="setCategory(${i})" class="chip ${c === activeCat ? 'on' : ''}" aria-pressed="${c === activeCat}">${c}</button>`).join("");
+    }
+    function setCategory(i) { activeCat = cats[i]; buildFilters(); renderProducts(); }
+    function onSearch(v) { query = v; renderProducts(); }
+    function resetFilters() { query = ""; activeCat = "Semua"; document.getElementById("search-input").value = ""; buildFilters(); renderProducts(); }
+
+    function renderProducts() {
+      const list = getFiltered(), grid = document.getElementById("product-grid");
+      grid.innerHTML = list.map(p => {
+        const habis = Number(p.stok || 0) <= 0;
+        return `
+        <article class="card flex flex-col">
+          <div class="aspect-[4/5] overflow-hidden bg-surf">
+            <img src="${p.foto || FALLBACK_IMG}" class="card-img h-full w-full object-cover ${habis ? 'opacity-50' : ''}" alt="${p.nama}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_IMG">
+          </div>
+          <div class="pt-5 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-xs text-accent">${p.kategori || 'Umum'}</p>
+              <h4 class="font-display text-2xl font-semibold leading-tight mt-1">${p.nama}</h4>
+              <p class="text-sm text-muted mt-2 leading-relaxed">${p.deskripsi || ''}</p>
+              <p class="text-xs text-muted mt-2">Sisa stok: <span class="text-ink font-medium">${p.stok || 0}</span></p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-line flex items-center justify-between">
+              <span class="font-display text-2xl font-semibold">${rp(p.harga)}</span>
+              <button ${habis ? 'disabled' : ''} onclick="addToCart(${p.id})" class="border border-accent text-accent text-sm font-medium px-4 py-2 hover:bg-accent hover:text-night transition-colors disabled:opacity-40 disabled:pointer-events-none">${habis ? 'Habis' : 'Tambah'}</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+      document.getElementById("product-loading").classList.add("hidden");
+      document.getElementById("catalog-controls").classList.remove("hidden");
+      document.getElementById("result-info").innerText = `Menampilkan ${list.length} dari ${products.length} produk`;
+      grid.classList.toggle("hidden", list.length === 0);
+      document.getElementById("product-empty").classList.toggle("hidden", list.length !== 0);
+    }
+
+    // ====== KERANJANG ======
+    function addToCart(id) {
+      const prod = products.find(p => p.id == id), exist = cart.find(i => i.id == id);
+      if (exist) { if (exist.qty < Number(prod.stok || 0)) exist.qty++; } else cart.push({ ...prod, qty: 1 });
+      updateCartUI();
+    }
+    function changeQty(idx, d) { cart[idx].qty += d; if (cart[idx].qty <= 0) cart.splice(idx, 1); updateCartUI(); }
+    function updateCartUI() {
+      document.getElementById("cart-count").innerText = cart.reduce((a, i) => a + i.qty, 0);
+      const box = document.getElementById("cart-items");
+      let total = 0;
+      box.innerHTML = cart.length ? "" : `<div class="h-full flex flex-col items-center justify-center text-center text-muted py-12"><p class="font-display text-2xl text-ink">Keranjang masih kosong</p><p class="text-sm mt-1">Pilih produk dari koleksi untuk memulai.</p></div>`;
+      cart.forEach((item, idx) => {
+        total += item.harga * item.qty;
+        box.innerHTML += `
+          <div class="flex gap-4 py-4 border-b border-line">
+            <img src="${item.foto || FALLBACK_IMG}" class="w-16 h-20 object-cover bg-night" alt="${item.nama}" onerror="this.onerror=null;this.src=FALLBACK_IMG">
+            <div class="flex-1 min-w-0">
+              <p class="font-display text-lg font-semibold leading-tight">${item.nama}</p>
+              <p class="text-xs text-muted mt-0.5">${rp(item.harga)}</p>
+              <div class="mt-2 inline-flex items-center border border-line text-sm">
+                <button onclick="changeQty(${idx}, -1)" aria-label="Kurangi jumlah" class="w-7 h-7 hover:bg-line transition-colors">−</button>
+                <span class="w-8 text-center">${item.qty}</span>
+                <button onclick="changeQty(${idx}, 1)" aria-label="Tambah jumlah" class="w-7 h-7 hover:bg-line transition-colors">+</button>
+              </div>
+            </div>
+            <div class="text-right flex flex-col justify-between">
+              <p class="text-sm font-medium">${rp(item.harga * item.qty)}</p>
+              <button onclick="cart.splice(${idx}, 1); updateCartUI()" class="text-xs text-muted hover:text-red-400 underline underline-offset-2">Hapus</button>
+            </div>
+          </div>`;
+      });
+      document.getElementById("cart-total").innerText = rp(total);
+    }
+    function toggleCart() { document.getElementById("cart-modal").classList.toggle("hidden"); }
+
+    // ====== ALUR PESANAN ======
+    // 1 Pembeli kirim pesanan -> 2 Owner cek stok & set ongkir -> 3 Pembeli transfer Dana
+    // -> 4 Owner verifikasi bayar -> 5 Owner kirim (resi) -> 6 Pembeli konfirmasi terima
+    const STEPS = [
+      ["Menunggu Validasi", "Pesanan terkirim"],
+      ["Menunggu Pembayaran", "Disetujui, menunggu transfer"],
+      ["Menunggu Verifikasi", "Pembayaran diperiksa owner"],
+      ["Dikemas", "Pesanan dikemas"],
+      ["Dikirim", "Dalam pengiriman"],
+      ["Selesai", "Pesanan diterima"]
+    ];
+    let cur = JSON.parse(localStorage.getItem("zs_order") || "null"), timer = null;
+
+    const post = body => fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
+    const openWA = t => window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(t)}`, "_blank");
+
+    async function handleCheckout(e) {
+      e.preventDefault();
+      if (!cart.length) return alert("Keranjang belanja Anda masih kosong!");
+      const btn = document.getElementById("btn-submit");
+      btn.innerText = "Mengirim pesanan..."; btn.disabled = true;
+      const payload = {
+        action: "buat",
+        kode: "INV-" + Date.now().toString().slice(-6),
+        nama: document.getElementById("cust-name").value,
+        whatsapp: document.getElementById("cust-phone").value,
+        alamat: document.getElementById("cust-address").value,
+        items: cart,
+        total: cart.reduce((a, i) => a + i.harga * i.qty, 0)
+      };
+      try {
+        await post(payload);
+        let t = `Halo Admin, saya membuat pesanan baru. Mohon dicek ketersediaan stok dan total ongkirnya.\n\n🧾 *Kode: ${payload.kode}*\n👤 *Nama:* ${payload.nama}\n📱 *No. WA:* ${payload.whatsapp}\n📍 *Alamat:* ${payload.alamat}\n\n🛍️ *Daftar Belanja:*\n`;
+        payload.items.forEach(i => t += `• ${i.nama} (${i.qty}x) = ${rp(i.harga * i.qty)}\n`);
+        t += `\n💰 *Subtotal: ${rp(payload.total)}*\n\nSaya akan transfer setelah pesanan disetujui. Terima kasih!`;
+        openWA(t);
+        cur = { kode: payload.kode, wa: payload.whatsapp };
+        localStorage.setItem("zs_order", JSON.stringify(cur));
+        cart = []; updateCartUI(); toggleCart(); e.target.reset();
+        openTrack(true);
+      } catch (err) { alert("Gagal memproses pesanan. Silakan coba kembali."); }
+      finally { btn.innerText = BTN_LABEL; btn.disabled = false; }
+    }
+
+    function openTrack(fresh) {
+      document.getElementById("track-modal").classList.remove("hidden");
+      if (cur) { document.getElementById("t-kode").value = cur.kode; document.getElementById("t-wa").value = cur.wa; refreshTrack(fresh); }
+      clearInterval(timer); timer = setInterval(() => cur && refreshTrack(true), 20000);
+    }
+    function closeTrack() { document.getElementById("track-modal").classList.add("hidden"); clearInterval(timer); }
+    function trackForm(e) {
+      e.preventDefault();
+      cur = { kode: document.getElementById("t-kode").value.trim().toUpperCase(), wa: document.getElementById("t-wa").value.trim() };
+      localStorage.setItem("zs_order", JSON.stringify(cur)); refreshTrack();
+    }
+
+    async function refreshTrack(quiet) {
+      const body = document.getElementById("track-body");
+      if (!quiet) body.innerHTML = `<p class="text-muted text-sm">Memuat status…</p>`;
+      try {
+        const r = await (await fetch(`${API_URL}?kode=${encodeURIComponent(cur.kode)}&wa=${encodeURIComponent(cur.wa)}`)).json();
+        if (!r.ok) {
+          body.innerHTML = `<p class="text-sm text-muted">Pesanan belum ditemukan. Jika baru saja dikirim, tunggu beberapa detik lalu coba lagi. Pastikan kode dan nomor WhatsApp sudah benar.</p><button onclick="refreshTrack()" class="mt-4 border border-accent text-accent px-5 py-2 text-sm hover:bg-accent hover:text-night transition-colors">Coba lagi</button>`;
+          return;
+        }
+        renderTrack(r.order);
+      } catch (err) { if (!quiet) body.innerHTML = `<p class="text-sm text-red-400">Status gagal dimuat. Periksa koneksi internet Anda.</p>`; }
+    }
+
+    function renderTrack(o) {
+      const body = document.getElementById("track-body");
+      const idx = STEPS.findIndex(s => s[0] === o.status);
+      const grand = Number(o.total) + Number(o.ongkir || 0);
+      let html = `<p class="text-xs text-muted">${o.kode}</p><p class="font-display text-2xl font-semibold mt-1">${o.nama}</p>`;
+
+      if (o.status === "Ditolak") {
+        html += `<div class="mt-5 border border-red-400/40 p-4 text-sm"><p class="font-medium text-red-300">Pesanan tidak dapat diproses</p><p class="text-muted mt-1">${o.catatan || 'Stok tidak tersedia. Hubungi admin lewat WhatsApp untuk alternatif.'}</p></div>`;
+      } else {
+        html += `<ol class="mt-6 space-y-4">` + STEPS.map((s, i) =>
+          `<li class="flex items-center gap-3 text-sm ${i < idx ? 'done text-ink' : i === idx ? 'now done text-ink font-medium' : 'text-muted'}"><span class="dot"></span>${s[1]}</li>`).join("") + `</ol>`;
+      }
+
+      html += `<div class="mt-7 pt-5 border-t border-line text-sm space-y-3">`;
+      if (o.status === "Menunggu Validasi")
+        html += `<p class="text-muted leading-relaxed">Owner sedang mengecek stok dan menghitung ongkir. Anda belum perlu transfer. Halaman ini diperbarui otomatis.</p>`;
+      if (o.status === "Menunggu Pembayaran")
+        html += `
+          <div class="bg-navy border border-line p-4 space-y-2">
+            <div class="flex justify-between"><span class="text-muted">Subtotal</span><span>${rp(o.total)}</span></div>
+            <div class="flex justify-between"><span class="text-muted">Ongkir</span><span>${rp(o.ongkir)}</span></div>
+            <div class="flex justify-between items-baseline pt-2 border-t border-line"><span>Total transfer</span><span class="font-display text-2xl font-semibold text-accent">${rp(grand)}</span></div>
+          </div>
+          <p class="text-muted">Transfer ke <b class="text-ink">Dana ${DANA}</b></p>
+          <button onclick="navigator.clipboard.writeText('${DANA}');this.innerText='Nomor tersalin'" class="border border-line px-4 py-2 text-xs hover:border-accent transition-colors">Salin nomor Dana</button>
+          <button onclick="sudahBayar(${grand})" class="btn w-full py-3">Saya sudah transfer</button>
+          <p class="text-xs text-muted">Setelah menekan tombol, kirim bukti transfer lewat WhatsApp yang terbuka.</p>`;
+      if (o.status === "Menunggu Verifikasi")
+        html += `<p class="text-muted leading-relaxed">Pembayaran sebesar ${rp(grand)} sedang diperiksa. Jika belum mengirim bukti transfer, kirim lewat WhatsApp admin.</p><button onclick="openWA('Halo Admin, bukti transfer untuk pesanan ${o.kode} (${rp(grand)}) saya kirim di chat ini.')" class="border border-accent text-accent px-5 py-2 text-sm hover:bg-accent hover:text-night transition-colors">Kirim bukti via WhatsApp</button>`;
+      if (o.status === "Dikemas")
+        html += `<p class="text-muted">Pembayaran terverifikasi. Pesanan Anda sedang dikemas.</p>`;
+      if (o.status === "Dikirim")
+        html += `<p class="text-muted">Pesanan sudah dikirim${o.resi ? `. Nomor resi: <b class="text-ink">${o.resi}</b>` : ''}.</p><p class="text-muted">Tekan tombol di bawah hanya setelah barang benar-benar Anda terima.</p><button onclick="sudahTerima()" class="btn w-full py-3">Pesanan sudah saya terima</button>`;
+      if (o.status === "Selesai")
+        html += `<p class="font-display text-xl">Terima kasih sudah berbelanja di ZannStore.</p>`;
+      body.innerHTML = html + `</div><button onclick="refreshTrack()" class="mt-6 text-xs text-muted underline underline-offset-2 hover:text-ink">Segarkan status</button>`;
+    }
+
+    async function sudahBayar(grand) {
+      openWA(`Halo Admin, saya sudah transfer ke Dana ${DANA}.\n\n🧾 *Kode: ${cur.kode}*\n💰 *Nominal: ${rp(grand)}*\n\nBukti transfer saya lampirkan di chat ini.`);
+      await post({ action: "bayar", kode: cur.kode, whatsapp: cur.wa });
+      setTimeout(() => refreshTrack(true), 1500);
+    }
+    async function sudahTerima() {
+      if (!confirm("Konfirmasi bahwa pesanan sudah Anda terima dengan baik?")) return;
+      await post({ action: "terima", kode: cur.kode, whatsapp: cur.wa });
+      setTimeout(() => refreshTrack(true), 1500);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("track-modal").classList.contains("hidden")) closeTrack();
+      else if (!document.getElementById("cart-modal").classList.contains("hidden")) toggleCart();
+    });
+
+    updateCartUI();
+    loadProducts();
+  </script>
+</body>
+</html>
